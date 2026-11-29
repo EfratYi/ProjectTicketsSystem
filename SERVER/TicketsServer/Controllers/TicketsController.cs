@@ -49,7 +49,5 @@ namespace TicketsServer.Controllers
             }
             return NoContent();
         }
-     
-
     }
 }

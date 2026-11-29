@@ -17,12 +17,10 @@ namespace TicketsServer.Repository
             _context.Tickets.Add(ticket);
              await _context.SaveChangesAsync();
             return ticket;
-            
         }
         public async Task<bool> UpdateStatusAsync(int id, TicketStatus ticketStatus)
         {
             var ticket = await _context.Tickets.FindAsync(id);
-
             if (ticket == null) { 
                 return false;
             }
@@ -60,7 +58,6 @@ namespace TicketsServer.Repository
             if (!string.IsNullOrWhiteSpace(search)&& searchFields?.Length > 0)
             {
                 var term = search.Trim().ToLower();
-
                 query = query.Where(t => (searchFields.Contains("Title") && t.Title.ToLower().Contains(term)));
             }
             return await query.ToListAsync();

@@ -11,6 +11,5 @@ namespace TicketsServer.DTOs
         public string ProblemDescription { get; set; } = string.Empty;
         public TicketPriority Priority { get; set; }
         public TicketStatus Status { get; set; }
-        
     }
 }

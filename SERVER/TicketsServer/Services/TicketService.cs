@@ -7,7 +7,6 @@ namespace TicketsServer.Services
     public class TicketService : ITicketService
     {
         private readonly ITicketRepository _ticketRepository;
-        
         public TicketService(ITicketRepository ticketRepository) {
             _ticketRepository = ticketRepository; 
         }
@@ -31,18 +30,15 @@ namespace TicketsServer.Services
                 Status = creatTicket.Status,
                 CreatedAt = creatTicket.CreatedAt
             }; 
-
         }
         public async Task<bool> UpdateTicketStatus(int id, TicketStatus ticketStatus)
         {
             await _ticketRepository.UpdateStatusAsync(id,ticketStatus);
-           
             return true;
         }
         public async Task<bool> DeleteTicket(int id)
         {
             return await _ticketRepository.DeleteAsync(id);
-            
         }
         public async Task<List<TicketDto>> GetAllTickets(TicketFilter? ticketFilter, string? search, string[]? searchFields)
         {
