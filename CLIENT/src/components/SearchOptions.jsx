@@ -1,11 +1,6 @@
 import { searchOption } from '../constants/ticketOptions.jsx'
 import React, { useState, useRef } from 'react'
-export default React.memo(function SearchOptions({
-    searchFields,
-    setSearchFields,
-    searchText,
-    setSearchText
-}) {
+export default React.memo(function SearchOptions({searchFields, setSearchFields, searchText, setSearchText}) {
     const [isOpenSearch, setIsOpenSearch] = useState(false);
     const placeholderSearch = searchOption.filter(option => searchFields.includes(option.name)).map(option => option.label).join(', ');
     const ref = useRef("");
@@ -43,7 +38,6 @@ export default React.memo(function SearchOptions({
                 className="text-gray-500 cursor-pointer px-1" >
                 ▾
             </button>
-
             {isOpenSearch && (
                 <div className="absolute top-full right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 w-48 z-20">
                     <h3 className="text-sm font-semibold mb-3">
