@@ -44,9 +44,9 @@ namespace TicketsServer.Services
             return await _ticketRepository.DeleteAsync(id);
             
         }
-        public async Task<List<TicketDto>> GetAllTickets(TicketFilter? ticketFilter, string? search)
+        public async Task<List<TicketDto>> GetAllTickets(TicketFilter? ticketFilter, string? search, string[]? searchFields)
         {
-            var ticketes = await _ticketRepository.GetAllAsync(ticketFilter, search);
+            var ticketes = await _ticketRepository.GetAllAsync(ticketFilter, search, searchFields);
             return ticketes.Select(e => new TicketDto
             {
                 Id = e.Id,

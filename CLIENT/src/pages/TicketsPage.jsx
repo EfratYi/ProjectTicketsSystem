@@ -1,29 +1,28 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useDebounce } from '../hook/useDebounce.jsx'
 import { getTickets, updateTicketStatus, deleteTicket, createTicket } from '../services/api.js'
-import TicketRow from  './TicketRow.jsx'
+import TicketRow from './TicketRow.jsx'
 import CreateTicket from '../components/CreateTicket.jsx'
 import TicketFilters from '../components/TicketFilters.jsx'
 import TicketTable from '../components/TicketTable.jsx'
+import SearchOptions from '../components/SearchOptions.jsx'
 export default function TicketsPage() {
     const [tickets, setTickets] = useState([])
     const [loading, setLoading] = useState(true)
     const [isCreateOpen, setIsCreateOpen] = useState(false)
-    const [searchTitle, setSearchTitle] = useState('')
     const [error, setError] = useState("");
-    const debouncedText = useDebounce(searchTitle, 1000);
     const [pageErrors, setPageErrors] = useState("")
+    const [searchFields, setSearchFields] = useState([]);
+    const [searchText, setSearchText] = useState("");
+    const debouncedText = useDebounce(searchText, 1000);
 
-    const [filters, setFilters] = useState({
-        status: '',
-        // priority: '',
-    });
+    const [filters, setFilters] = useState({});
 
     useEffect(() => {
         const fetchTickets = async () => {
             setPageErrors("")
             try {
-                const response = await getTickets(filters, debouncedText);
+                const response = await getTickets(filters, searchFields, debouncedText)
                 setTickets(response.data);
             } catch (error) {
                 console.error('Error fetching tickets:', error);
@@ -35,16 +34,28 @@ export default function TicketsPage() {
         };
 
         fetchTickets();
-    }, [filters, debouncedText]);
+    }, [filters, searchFields, debouncedText]);
 
     const handleStatusChange = useCallback(async (ticketId, newStatus) => {
         try {
             await updateTicketStatus(ticketId, newStatus);
-            setTickets((prevTickets) =>
-                prevTickets.map((ticket) =>
-                    ticket.id === ticketId ? { ...ticket, status: newStatus } : ticket
-                )
-            );
+            const statusFilters = filters.status || [];
+            const isMismatch = (!statusFilters.some((value) => value == newStatus));
+            if (isMismatch) {
+                setTickets((prevTickets) =>
+                    prevTickets.filter((ticket) =>
+                        ticket.id === ticketId
+                    )
+                );
+            }
+            else {
+                setTickets((prevTickets) =>
+                    prevTickets.map((ticket) =>
+                        ticket.id === ticketId ? { ...ticket, status: newStatus } : ticket
+                    )
+                );
+            }
+
         } catch (error) {
             console.error('Error updating ticket status:', error);
             alert('לא ניתן היה לעדכן את הסטטוס בשרת');
@@ -56,23 +67,24 @@ export default function TicketsPage() {
             setTickets((prevTickets) => prevTickets.filter((ticket) => ticket.id !== ticketId));
         } catch (error) {
             console.error('Error deleting ticket:', error);
-            alert('לא ניתן למחוק את הקריאת שירות  ');
+            alert('לא ניתן למחוק את הקריאת שירות ');
         }
     }, []);
     const handleCreateTicket = useCallback(async (newTicket) => {
         setError("");
         try {
             const response = await createTicket(newTicket);
-            setTickets((prevTickets) => [...prevTickets, response.data].filter((ticket) => {
-                const isMismatch = Object.entries(filters).some(([key, value]) => {
-                    if (value && ticket[key] != value) {
-                        return true;
-                    }
-                });
-                const isSearchMismatch = debouncedText && !ticket.title.includes(debouncedText);
-                return !isMismatch && !isSearchMismatch;
-            }));
-            console.log(",aucv",{response})
+            const isMismatch = Object.entries(filters).some(([key, values]) => {
+                if (!values || values.length === 0) return false;
+                return !values.some((value) => value == response.data[key])
+            });
+            const isSearchMismatch = debouncedText && !Object.entries(searchFields).some((key) => {
+                if (!searchFields || searchFields.length === 0) return false;
+                return !String(response.data[key]).toLowerCase().includes(debouncedText.toLowerCase());
+            });
+            if (!isMismatch && !isSearchMismatch) {
+                setTickets((prevTickets) => [...prevTickets, response.data])
+            }
             setIsCreateOpen(false);
         }
 
@@ -83,10 +95,7 @@ export default function TicketsPage() {
         }
 
     }, [filters, debouncedText]);
-
     if (loading) return <p className="text-blue-600 font-medium">טוען נתונים...</p>;
-
-
     return (
         <div>
             <div className="mt-8 overflow-x-auto">
@@ -95,26 +104,32 @@ export default function TicketsPage() {
                 </button>
                 {isCreateOpen && (
                     <div className="fixed inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs z-50">
-                        <CreateTicket onCreateTicket={handleCreateTicket} onClose={() => { setError(""); setIsCreateOpen(false); }} errorMessage={error}  />
+                        <CreateTicket onCreateTicket={handleCreateTicket} onClose={() => { setError(""); setIsCreateOpen(false); }} errorMessage={error} />
                     </div>
                 )}
             </div>
-            <TicketFilters filters={filters} onSetFilters={setFilters} searchTitle={searchTitle} onSetSearchTitle={setSearchTitle} />
+            <div className="flex items-center justify-start gap-3 mt-6 pt-3">
+                <TicketFilters filters={filters} onSetFilters={setFilters} />
+                <SearchOptions
+                    searchFields={searchFields}
+                    setSearchFields={setSearchFields}
+                    searchText={searchText}
+                    setSearchText={setSearchText}
+                />
+            </div>
             {pageErrors ? (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mt-4 relative">
+                <div className="bg-red-50 text-red-700 px-4 py-3 rounded mt-4 relative">
                     <span className="block sm:inline">{pageErrors}</span>
                 </div>
             ) : <div>
                 {tickets.length === 0 ? (
-                    <p className="text-gray-600 mt-4">אין קריאות שירות להצגה.</p>
+                    <p className="text-gray-600 mt-4">אין קריאות תמיכה להצגה.</p>
                 ) : (
                     <div className="mt-4 h-[65vh] overflow-auto border border-gray-300 rounded-lg shadow-md bg-white">
                         <TicketTable>
-
                             {tickets.map((ticket) => (
                                 <TicketRow key={ticket.id} ticket={ticket} onStatusChange={handleStatusChange} onDelete={handleDeleteTicket} />
                             ))}
-
                         </TicketTable>
                     </div>
                 )}

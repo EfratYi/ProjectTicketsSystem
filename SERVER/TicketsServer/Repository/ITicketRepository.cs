@@ -9,6 +9,6 @@ namespace TicketsServer.Repository
         Task<Ticket> CreateAsync(Ticket ticket);
         Task<bool> UpdateStatusAsync(int id, TicketStatus ticketStatus);
         Task<bool> DeleteAsync(int id);
-        Task<List<Ticket>> GetAllAsync(TicketFilter? ticketFilter, string? search);
+        Task<List<Ticket>> GetAllAsync(TicketFilter? ticketFilter, string? search, string[]? searchFields);
     }
 }

@@ -18,9 +18,9 @@ namespace TicketsServer.Controllers
             _ticketService = ticketService;
         }
         [HttpGet]
-        public async Task<IActionResult> GetAllTickets([FromQuery] TicketFilter? ticketFilter, [FromQuery] string? search)
+        public async Task<IActionResult> GetAllTickets([FromQuery] TicketFilter? ticketFilter, [FromQuery] string? search, [FromQuery] string[]? searchFields)
         {
-            var tickets = await _ticketService.GetAllTickets(ticketFilter, search);
+            var tickets = await _ticketService.GetAllTickets(ticketFilter, search, searchFields);
             return Ok(tickets);
         }
         [HttpPost]

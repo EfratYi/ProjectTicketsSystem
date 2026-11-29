@@ -11,7 +11,7 @@
         Closed = 2,
     }
     public record TicketFilter(
-     TicketStatus? Status = null,
-     TicketPriority? Priority = null
+     TicketStatus[]? Status = null,
+     TicketPriority[]? Priority = null
      );
 }

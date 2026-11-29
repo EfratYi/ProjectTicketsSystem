@@ -1,43 +1,52 @@
-import React from 'react'
-import { statuses, priorities } from '../constants/ticketOptions.jsx'
+import React, { useState } from 'react'
+import { filterOption } from '../constants/ticketOptions.jsx'
 export default React.memo(
-    function TicketFilters({ filters, onSetFilters, searchTitle, onSetSearchTitle }) {
-        const selectFilters = [
-            { name: "status", defaultlabel: 'כל הסטטוסים', options: statuses },
-            // { name: "priority", defaultlabel: 'כל הדחיפויות', options: priorities },
-        ]
+    function TicketFilters({ filters, onSetFilters }) {
+        const [isOpenFilter, seIsOpenFilter] = useState(false)
+        const handleFilterChange = (name, value, checked) => {
+            onSetFilters(prev => {
+                const currentValues = prev[name] || [];
+                return {
+                    ...prev,
+                    [name]: checked
+                        ? [...currentValues, value]
+                        : currentValues.filter(v => v !== value)
+                };
+            });
+        };
+
         return (
-            <div className="flex justify-start gap-3 mt-6 pt-3 ">
-                <div className="flex items-center mr-2 w-60 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 shadow-sm focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500 transition">
-                    <span className="text-gray-400 text-sm ml-2 select-none">🔍</span>
-                    <input
-                        type="text"
-                        placeholder=" חפש לפי כותרת..."
-                        value={searchTitle}
-                        onChange={(e) => onSetSearchTitle(e.target.value)}
-                        className="w-full bg-transparent text-sm text-gray-700 focus:outline-none"
 
-                    />
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-sm font-medium text-gray-600">סנן לפי...</span>
-                    {selectFilters.map((filter) => (
-                        <select
-                            key={filter.name}
-                            value={filters[filter.name]}
-                            onChange={(e) => onSetFilters({ ...filters, [filter.name]: e.target.value })}
-                            className="bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg py-2 px-3.5 shadow-sm hover:bg-white hover:border-gray-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition cursor-pointer"
-
-                        >
-                            <option value=""> {filter.defaultlabel}</option>
-                            {filter.options.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    ))}
-                </div>
+            <div className="relative">
+                <button onClick={() => seIsOpenFilter(!isOpenFilter)} className="flex items-center justify-center gap-2h-10 px-4 bg-gray-50 border border-gray-200 rounded-lg shadow-sm text-sm text-gray-700 hover:bg-gray-100 transition cursor-pointer">
+                    <span>☰</span>
+                    סינון
+                </button>
+                {isOpenFilter && (
+                    <div className="absolute top-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 w-64 z-20">
+                        {filterOption.map((filter) =>
+                            <div key={filter.name} className="mb-4 text-right">
+                                <h3 className="text-base font-semibold text-gray-800 mb-2">
+                                    {filter.label}
+                                </h3>
+                                {filter.options.map((option) =>
+                                    <label key={option.value} className="flex flex-row items-center justify-start gap-2 mb-2 cursor-pointer text-sm"
+                                    >
+                                        <input type="checkbox" className="w-4 h-4 shrink-0 accent-blue-500"
+                                            checked={filters[filter.name]?.includes(option.value) || false}
+                                            onChange={(e) => handleFilterChange(
+                                                filter.name,
+                                                option.value,
+                                                e.target.checked
+                                            )}
+                                        />
+                                        <span>{option.label}</span>
+                                    </label>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
         )
     }

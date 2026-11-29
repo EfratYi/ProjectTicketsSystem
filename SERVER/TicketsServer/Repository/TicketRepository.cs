@@ -40,21 +40,28 @@ namespace TicketsServer.Repository
             await _context.SaveChangesAsync();
             return true;
         }
-        public async Task<List<Ticket>> GetAllAsync(TicketFilter? ticketFilter, string? search)
+        public async Task<List<Ticket>> GetAllAsync(TicketFilter? ticketFilter, string? search, string[]? searchFields)
         {
             var query = _context.Tickets.AsQueryable();
             if (ticketFilter?.Status is not null)
             {
-                query = query.Where(t => t.Status == ticketFilter.Status);
+                if (ticketFilter?.Status.Length>0)
+                {
+                    query = query.Where(t => ticketFilter.Status.Contains(t.Status));
+                }             
             }
             if (ticketFilter?.Priority is not null)
             {
-                query = query.Where(t => t.Priority == ticketFilter.Priority);
+                if (ticketFilter?.Priority.Length > 0)
+                {
+                    query = query.Where(t => ticketFilter.Priority.Contains(t.Priority));
+                }
             }
-            if (!string.IsNullOrWhiteSpace(search))
+            if (!string.IsNullOrWhiteSpace(search)&& searchFields?.Length > 0)
             {
                 var term = search.Trim().ToLower();
-                query = query.Where(t => t.Title.ToLower().Contains(term));
+
+                query = query.Where(t => (searchFields.Contains("Title") && t.Title.ToLower().Contains(term)));
             }
             return await query.ToListAsync();
         }

@@ -4,14 +4,16 @@ const api = axios.create({
     baseURL: 'https://localhost:7142/api',
 })
 
-export const getTickets = (filters, search) => {
-    const cleanFilters = Object.fromEntries(
-        Object.entries(filters || {}).filter(([_, value]) => Boolean(value))
-    );
+export const getTickets = (filters, searchFields, debouncedText) => {
+    const hasSearch = searchFields.length > 0 && debouncedText.trim() !== "";
     return api.get('/tickets', {
         params: {
-            ...cleanFilters,
-            search: search || undefined
+            ...filters,
+            searchFields: hasSearch ? searchFields : undefined,
+            search: hasSearch ? debouncedText : undefined
+        },
+        paramsSerializer: {
+            indexes: null
         }
     });
 };

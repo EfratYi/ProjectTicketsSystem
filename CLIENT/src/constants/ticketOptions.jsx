@@ -8,4 +8,11 @@ const priorities = [
     { value: "Medium", label: "בינונית" },
     { value: "High", label: "גבוהה" }
 ];
-export { statuses, priorities };
+const filterOption =[
+    {name:"status",label:"סטטוס",options:statuses},
+    { name: "priority", label: "דחיפות", options: priorities }
+]
+const searchOption=[
+    {name:"Title",label:"כותרת"}
+]
+export { statuses, priorities,filterOption,searchOption };
