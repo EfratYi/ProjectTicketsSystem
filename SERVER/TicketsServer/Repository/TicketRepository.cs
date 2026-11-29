@@ -60,7 +60,7 @@ namespace TicketsServer.Repository
                 var term = search.Trim().ToLower();
                 query = query.Where(t => (searchFields.Contains("Title") && t.Title.ToLower().Contains(term)));
             }
-            return await query.ToListAsync();
+            return await query.OrderByDescending(t=>t.CreatedAt).ToListAsync();
         }
 
     }

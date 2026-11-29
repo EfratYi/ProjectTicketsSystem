@@ -1,33 +1,15 @@
-import { useState, memo } from 'react'
+import { memo } from 'react'
 import { statuses, priorities } from '../constants/ticketOptions.jsx'
+import DeleteButton from '../components/DeleteButton.jsx'
 export default memo(function TicketRow({ ticket, onStatusChange, onDelete }) {
     const formattedDate = new Date(ticket.createdAt)
-    const [cancelDelete, setCancelDelete] = useState(false);
     return (
         <>
-            {cancelDelete && (
-                <div className="fixed inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs z-50">
-                    <div className="bg-white p-6 rounded shadow-lg w-96">
-                        <p className="mb-4">האם אתה בטוח שברצונך למחוק את קריאת השירות הזו?</p>
-                        <div className="flex justify-end gap-2">
-                            <button className="bg-gray-300 hover:bg-gray-500 text-gray-800 font-bold py-2 px-4 rounded" onClick={() => setCancelDelete(false)}>
-                                ביטול
-                            </button>
-                            <button className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded" onClick={() => {
-                                onDelete(ticket.id);
-                                setCancelDelete(false);
-                            }}>
-                                מחיקה
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
             <tr className="hover:bg-gray-100">
                 <td className="px-6 py-3">{ticket.title}</td>
                 <td className="px-6 py-3 align-top">
                     <div dir="ltr" className="max-h-[12vh] overflow-y-auto pr-2">
-                        <div dir="rtl" className="whitespace-pre-wrap break-words text-sm leading-relaxed text-right">
+                        <div dir="rtl" className="whitespace-pre-wrap text-sm leading-relaxed text-right">
                             {ticket.problemDescription}
                         </div>
                     </div>
@@ -44,12 +26,9 @@ export default memo(function TicketRow({ ticket, onStatusChange, onDelete }) {
                 <td className="px-6 py-3">{priorities.find((p) => p.value === ticket.priority)?.label || ticket.priority}</td>
                 <td className="px-6 py-3">{formattedDate.toLocaleString()}</td>
                 <td>
-                    <button className="text-xs text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded border border-rose-200 transition ml-2" onClick={() => { setCancelDelete(true) }}>
-                        🗑️
-                    </button>
+                    <DeleteButton onConfirm={() => onDelete(ticket.id)} message={"האם אתה בטוח שברצונך למחוק את קריאת השירות הזו?"}/>
                 </td>
             </tr>
         </>
     )
-}
-)
+})

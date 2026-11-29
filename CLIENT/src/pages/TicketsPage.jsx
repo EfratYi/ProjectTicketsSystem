@@ -16,40 +16,31 @@ export default function TicketsPage() {
     const [searchText, setSearchText] = useState("");
     const debouncedText = useDebounce(searchText, 1000);
     const [filters, setFilters] = useState({});
-
+    const fetchTickets = useCallback(async () => {
+        setPageErrors("")
+        try {
+            const response = await getTickets(filters, searchFields, debouncedText)
+            setTickets(response.data);
+        } catch (error) {
+            console.error('Error fetching tickets:', error);
+            const pageError = 'בעיה בטעינת הנתונים ';
+            setPageErrors(pageError)
+        } finally {
+            setLoading(false);
+        }
+    }, [filters, debouncedText, searchFields]);
     useEffect(() => {
-        const fetchTickets = async () => {
-            setPageErrors("")
-            try {
-                const response = await getTickets(filters, searchFields, debouncedText)
-                setTickets(response.data);
-            } catch (error) {
-                console.error('Error fetching tickets:', error);
-                const pageError = Object.values(error.response?.data?.errors || {}).flat()[0] || 'בעיה בטעינת הנתונים ';
-                setPageErrors(pageError)
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchTickets();
-    }, [filters, searchFields, debouncedText]);
-
-    const handleStatusChange = useCallback( async (ticketId, newStatus) => {
+    }, [fetchTickets]);
+    const handleStatusChange = useCallback(async (ticketId, newStatus) => {
         try {
             await updateTicketStatus(ticketId, newStatus);
-            try {
-                const response = await getTickets(filters, searchFields, debouncedText)
-                setTickets(response.data);
-            } catch (error) {
-                console.error('Error fetching tickets:', error);
-                const pageError = Object.values(error.response?.data?.errors || {}).flat()[0] || 'בעיה בטעינת הנתונים ';
-                setPageErrors(pageError)
-            }
+            await fetchTickets();
         } catch (error) {
             console.error('Error updating ticket status:', error);
             alert('לא ניתן היה לעדכן את הסטטוס בשרת');
         }
-    },[filters, debouncedText,searchFields]);
+    }, [filters, debouncedText, searchFields]);
     const handleDeleteTicket = useCallback(async (ticketId) => {
         try {
             await deleteTicket(ticketId);
@@ -62,26 +53,15 @@ export default function TicketsPage() {
     const handleCreateTicket = async (newTicket) => {
         setError("");
         try {
-            const response = await createTicket(newTicket);
-            const isMismatch = Object.entries(filters).some(([key, values]) => {
-                if (!values || values.length === 0) return false;
-                return !values.some((value) => value == response.data[key])
-            });
-            const isSearchMismatch = debouncedText && !Object.entries(searchFields).some((key) => {
-                if (!searchFields || searchFields.length === 0) return false;
-                return !String(response.data[key]).toLowerCase().includes(debouncedText.toLowerCase());
-            });
-            if (!isMismatch && !isSearchMismatch) {
-                setTickets((prevTickets) => [...prevTickets, response.data])
-            }
+            await createTicket(newTicket);
+            await fetchTickets();
             setIsCreateOpen(false);
         }
         catch (error) {
             console.error('Error creating ticket:', error);
-            const serverError = Object.values(error.response?.data?.errors || {}).flat()[0] || 'לא ניתן ליצור קריאת תמיכה ';
+            const serverError = Object.values(error.response?.data?.errors || {}).join(', ') || 'לא ניתן ליצור קריאת תמיכה ';
             setError(serverError);
         }
-
     }
     if (loading) return <p className="text-blue-600 font-medium">טוען נתונים...</p>;
     return (

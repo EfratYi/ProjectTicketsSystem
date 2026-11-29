@@ -1,6 +1,6 @@
 export default function TicketTable({ children }) {
-
     return (
+        <>
         <table className="w-full  border  border-gray-300 rounded-lg shadow-md">
             <thead className="sticky top-0 z-10 bg-slate-50 shadow-sm">
                 <tr>
@@ -16,5 +16,6 @@ export default function TicketTable({ children }) {
                 {children}
             </tbody>
         </table>
+        </>
     );
 }

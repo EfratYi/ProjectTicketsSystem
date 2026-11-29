@@ -10,7 +10,6 @@ const priorities = [
 ];
 const filterOption =[
     {name:"status",label:"סטטוס",options:statuses},
-    { name: "priority", label: "דחיפות", options: priorities }
 ]
 const searchOption=[
     {name:"Title",label:"כותרת"}
