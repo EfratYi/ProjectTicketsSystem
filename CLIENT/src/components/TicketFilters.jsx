@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { filterOption } from '../constants/ticketOptions.jsx'
-export default React.memo(
-    function TicketFilters({ filters, onSetFilters }) {
+export default React.memo(function TicketFilters({ filters, onSetFilters }) {
         const [isOpenFilter, seIsOpenFilter] = useState(false)
         const ref = useRef("");
         const closeOpenMenus = (e) => {
